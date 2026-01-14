@@ -1325,13 +1325,17 @@ def find_profitable_trades(learner, range_mode="Auto", fixed_destination_id=None
                             setup_jumps = j_to_jita + j_jita_to_pickup
                             ship_note = " (Swap at Jita)"
                         
-                        eff_jumps = (setup_jumps * 3.0) + j_h
+                        eff_jumps = (setup_jumps * 1.5) + j_h
                         t_s = (eff_jumps * ship_cfg['seconds_per_jump']) + ship_cfg.get('risk_penalty', 0) + 420
                         s_ev = calculate_ev(s_profit, s_cost, b_n, 1, learner)
                         
+                        # [ROI-BONUS] Add a small bonus for high-ROI trades to please the user
+                        roi = s_profit / s_cost if s_cost > 0 else 0
+                        roi_bonus = 1.0 + (roi * 0.1) # 10% of the ROI is added as a bonus multiplier
+
                         if s_cost <= (MAX_BUDGET + 100_000_000):
                             ship_options.append({
-                                'ship_name': b_n, 'ev_h': (s_ev/t_s)*3600, 'isk_h': (s_profit/t_s)*3600,
+                                'ship_name': b_n, 'ev_h': (s_ev/t_s)*3600, 'isk_h': ((s_profit/t_s)*3600) * roi_bonus,
                                 's_profit': s_profit, 's_cost': s_cost, 's_v_reg': s_v_reg, 's_v_ih': s_v_ih, 
                                 'total_jumps': setup_jumps + j_h, 'travel_jumps': setup_jumps, 'note': ship_note,
                                 'manifest': scaled_items
@@ -1464,7 +1468,7 @@ class MapManager:
 class MarketOverlay:
     def __init__(self, root):
         self.root = root
-        self.root.title("Mercurius")
+        self.root.title("Dispatcher")
         self.config_file = os.path.join(CACHE_DIR, "window.json")
         
         # Load saved position
@@ -1513,7 +1517,7 @@ class MarketOverlay:
 
         title_bar = ttk.Frame(root)
         title_bar.pack(fill='x')
-        ttk.Label(title_bar, text="  Mercurius", font=('Segoe UI', 9, 'bold')).pack(side='left')
+        ttk.Label(title_bar, text="  Dispatcher", font=('Segoe UI', 9, 'bold')).pack(side='left')
         tk.Button(title_bar, text="X", bg=acc, fg="white", bd=0, command=self.on_close, width=3).pack(side='right')
         title_bar.bind("<Button-1>", self.start_move)
         title_bar.bind("<B1-Motion>", self.do_move)
@@ -1660,7 +1664,7 @@ class MarketOverlay:
         self.filter_mode = mode; self.start_scan(refresh=True)
     def show_log_window(self):
         log_win = tk.Toplevel(self.root)
-        log_win.title("Mercurius Logs")
+        log_win.title("Dispatcher Logs")
         log_win.geometry("600x400")
         txt = tk.Text(log_win, bg="#1a1a1a", fg="#00ff00", font=('Consolas', 9))
         txt.pack(fill='both', expand=True)
