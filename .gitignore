@@ -1,0 +1,19 @@
+# Cache files
+.cache/
+*.db
+*.db-shm
+*.db-wal
+*.json
+
+# Log files
+*.txt
+
+# Python cache
+__pycache__/
+
+# Backups
+backups/
+
+# User-specific window settings
+window.json
+window_v2.json
